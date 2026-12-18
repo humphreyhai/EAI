@@ -9,3 +9,20 @@ __pycache__/
 # 虚拟环境
 .venv/
 venv/
+
+# EAI 本地数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 环境变量与密钥
+.env
+.env.*
+
+# pytest 缓存
+.pytest_cache/
+
+# Python 构建文件
+build/
+dist/
+*.egg-info/
