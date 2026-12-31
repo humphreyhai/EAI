@@ -71,6 +71,9 @@ class EAIEngine:
         if "should_update" not in mapping:
             raise ValueError("状态映射结果缺少 should_update")
 
+        if not isinstance(mapping["should_update"], bool):
+            raise TypeError("should_update 必须是布尔值")
+
         # 3. 根据映射结果决定是否更新
         if mapping["should_update"]:
             targets = mapping.get("targets")
@@ -92,3 +95,4 @@ class EAIEngine:
             "reason": mapping.get("reason", "unspecified"),
             "state": current_state
         }
+

@@ -6,12 +6,17 @@ Adapter Factory
 根据配置创建对应的模型适配器。
 """
 
-from config.settings import MODEL_PROVIDER
+import config.settings as settings
 
 
 def create_adapter():
 
-    provider = MODEL_PROVIDER.lower().strip()
+    provider = settings.MODEL_PROVIDER
+
+    if not isinstance(provider, str):
+        raise TypeError("MODEL_PROVIDER 必须是字符串")
+
+    provider = provider.lower().strip()
 
     if provider == "none":
         return None

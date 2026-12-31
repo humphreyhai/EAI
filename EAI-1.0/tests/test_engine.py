@@ -1,6 +1,6 @@
 
 import pytest
-import adapters.factory as adapter_factory
+import adapters.factory as factory
 
 from core.engine import EAIEngine
 from core.state_manager import StateManager
@@ -135,7 +135,7 @@ def test_engine_uses_factory_when_adapter_not_provided(
     from adapters.mock_adapter import MockAdapter
 
     monkeypatch.setattr(
-        adapter_factory,
+        factory.settings,
         "MODEL_PROVIDER",
         "mock"
     )
@@ -147,9 +147,33 @@ def test_engine_uses_factory_when_adapter_not_provided(
     assert isinstance(test_engine.model_adapter, MockAdapter)
 
 
-def test_engine_loads_mock_adapter():
+def test_engine_loads_mock_adapter(monkeypatch):
     from adapters.mock_adapter import MockAdapter
+    import adapters.factory as adapter_factory
+
+    monkeypatch.setattr(
+        factory.settings,
+        "MODEL_PROVIDER",
+        "mock"
+    )
 
     test_engine = EAIEngine()
 
     assert isinstance(test_engine.model_adapter, MockAdapter)
+
+def test_engine_rejects_non_boolean_should_update(engine):
+    class InvalidMapper:
+        def map_emotion(self, emotion_result):
+            return {
+                "should_update": "false",
+                "targets": {},
+                "reason": "test"
+            }
+
+    test_engine = EAIEngine(
+        mapper=InvalidMapper(),
+        state_manager=engine.state_manager
+    )
+
+    with pytest.raises(TypeError, match="should_update 必须是布尔值"):
+        test_engine.process_text("I am happy")

@@ -43,6 +43,16 @@ class EmotionDetector:
         re.IGNORECASE
     )
 
+    def _find_matches(self, text, word):
+        # 英文关键词使用完整单词匹配
+        if word.isascii() and word.isalpha():
+            pattern = r"\b" + re.escape(word) + r"\b"
+        else:
+            # 中文关键词使用普通子字符串匹配
+            pattern = re.escape(word)
+
+        return re.finditer(pattern, text, re.IGNORECASE)
+
     def _is_negated(self, text, start):
         prefix = text[max(0, start - 20):start]
 
@@ -73,7 +83,7 @@ class EmotionDetector:
 
         for emotion, words in self.EMOTIONS.items():
             for word in words:
-                for match in re.finditer(re.escape(word), text):
+                for match in self._find_matches(text, word):
                     negated = self._is_negated(
                         text, match.start()
                     )

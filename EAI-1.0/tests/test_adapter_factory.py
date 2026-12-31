@@ -7,19 +7,17 @@ from adapters.mock_adapter import MockAdapter
 
 def test_none_provider_returns_none(monkeypatch):
     monkeypatch.setattr(
-        factory,
+        factory.settings,
         "MODEL_PROVIDER",
         "none"
     )
 
-    adapter = factory.create_adapter()
-
-    assert adapter is None
+    assert factory.create_adapter() is None
 
 
 def test_unsupported_provider_raises_error(monkeypatch):
     monkeypatch.setattr(
-        factory,
+        factory.settings,
         "MODEL_PROVIDER",
         "unsupported"
     )
@@ -30,7 +28,7 @@ def test_unsupported_provider_raises_error(monkeypatch):
 
 def test_mock_provider_returns_mock_adapter(monkeypatch):
     monkeypatch.setattr(
-        factory,
+        factory.settings,
         "MODEL_PROVIDER",
         "mock"
     )

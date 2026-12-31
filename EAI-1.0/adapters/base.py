@@ -7,7 +7,6 @@ Model Adapter Base
 不同模型供应商应实现相同的方法。
 """
 
-
 from abc import ABC, abstractmethod
 
 
@@ -22,9 +21,14 @@ class BaseModelAdapter(ABC):
         根据输入生成文本。
 
         Args:
-            prompt: 输入提示文本
+            prompt: 非空字符串形式的输入提示。
 
         Returns:
-            模型生成的文本
+            模型生成的非空字符串。
+
+        Raises:
+            TypeError: 输入类型不正确。
+            ValueError: 输入为空。
+            RuntimeError: 模型调用失败。
         """
         raise NotImplementedError

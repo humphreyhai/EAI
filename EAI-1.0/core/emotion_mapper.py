@@ -10,6 +10,8 @@ Emotion Mapper
 4. 不保存私人对话内容
 """
 
+import math
+
 from config.settings import MIN_EMOTION_CONFIDENCE
 
 
@@ -53,9 +55,36 @@ class EmotionMapper:
         if not isinstance(result, dict):
             raise TypeError("情绪识别结果必须是字典")
 
-        emotion = result.get("emotion")
-        confidence = result.get("confidence")
-        uncertain = result.get("uncertain", False)
+        # 检查必要字段
+        required_fields = ("emotion", "confidence", "uncertain")
+
+        for field in required_fields:
+            if field not in result:
+                raise ValueError(f"缺少必要字段：{field}")
+
+        emotion = result["emotion"]
+        confidence = result["confidence"]
+        uncertain = result["uncertain"]
+
+        # 验证情绪类别
+        if not isinstance(emotion, str):
+            raise TypeError("emotion 必须是字符串")
+
+        # 验证不确定性
+        if not isinstance(uncertain, bool):
+            raise ValueError("uncertain 必须是布尔值")
+
+        # 验证置信度
+        if isinstance(confidence, bool) or not isinstance(
+            confidence, (int, float)
+        ):
+            raise ValueError("confidence 必须是数字")
+
+        if not math.isfinite(confidence):
+            raise ValueError("confidence 必须是有限数字")
+
+        if not 0 <= confidence <= 1:
+            raise ValueError("confidence 必须在 0~1 之间")
 
         # 混合情绪：不更新状态
         if emotion == "mixed":
@@ -81,9 +110,7 @@ class EmotionMapper:
                 "reason": "unsupported_emotion"
             }
 
-        if not isinstance(uncertain, bool):
-            raise ValueError("uncertain 必须是布尔值")
-
+        # 不确定的识别结果：不更新
         if uncertain:
             return {
                 "should_update": False,
@@ -91,14 +118,7 @@ class EmotionMapper:
                 "reason": "uncertain_result"
             }
 
-        if isinstance(confidence, bool) or not isinstance(
-            confidence, (int, float)
-        ):
-            raise ValueError("confidence 必须是数字")
-
-        if not 0 <= confidence <= 1:
-            raise ValueError("confidence 必须在 0~1 之间")
-
+        # 置信度不足：不更新
         if confidence < self.MIN_CONFIDENCE:
             return {
                 "should_update": False,
@@ -106,6 +126,7 @@ class EmotionMapper:
                 "reason": "low_confidence"
             }
 
+        # 通过全部检查，允许更新
         return {
             "should_update": True,
             "targets": self.EMOTION_TARGETS[emotion].copy(),
